@@ -7,6 +7,7 @@ starts fast and tests do not need the model.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import tempfile
 import threading
@@ -110,6 +111,28 @@ def build_hint(terms: list[str] | None, max_chars: int = 600) -> str | None:
     return hint.rstrip(", ")
 
 
+def recover_counts(original, alternatives):
+    """Only recover an unreadable number before the same unit and noun in both retries."""
+    from .numbers import parse_number
+    from .units import _UNIT_CLASS
+    def triples(text):
+        tokens=list(re.finditer(r"[\u0900-\u0963]+|\d+",text))
+        for num,unit,product in zip(tokens,tokens[1:],tokens[2:]):
+            if unit[0] in _UNIT_CLASS:
+                yield num,(_UNIT_CLASS[unit[0]],product[0])
+    for num,key in reversed(list(triples(original))):
+        if parse_number(num[0]) is not None or num[0] in ("और","कुछ","एक","कितने","कोई"):
+            continue
+        values=[[m[0] for m,k in triples(t) if k==key] for t in alternatives]
+        if len(values)!=2 or any(len(v)!=1 for v in values):
+            continue
+        a,b=[v[0] for v in values]
+        from rapidfuzz.distance import Levenshtein
+        if parse_number(a) and parse_number(a)==parse_number(b) and Levenshtein.distance(num[0],a)<=1:
+            original=original[:num.start()]+a+original[num.end():]
+    return original
+
+
 def transcribe(
     path: str,
     hint_terms: list[str] | None = None,
@@ -144,6 +167,18 @@ def transcribe(
             {"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()}
             for s in segments
         ]
+        if info.language=="hi" and not hint_terms and info.duration<90 and settings.whisper_model_size!="/srv/tiny":
+            from .numbers import parse_number
+            raw=" ".join(s["text"] for s in seg_list)
+            if any(parse_number(x) is None for x in re.findall(r"([\u0900-\u0963]+)\s+(?:भोरी|बोरी|पैकेट|पकेट|पेटी|बैग)\s",raw)):
+                variants=[]
+                for hint in ("नमस्ते। ग्राहक का ऑर्डर और डिलीवरी। सामान की मात्रा और रेट बताइए।",
+                             "दुकान का ऑर्डर, चावल, बासमती, आटा, तेल, चीनी, तूर दाल, चाय, दूध, साबुन, पारले जी बिस्कुट, बोरी, बैग, पैकेट, पेटी, दर्जन, किलो, स्टॉक, रेट।"):
+                    retry,_=model.transcribe(audio,language="hi",initial_prompt=hint,vad_filter=True,
+                                             beam_size=5,condition_on_previous_text=False)
+                    variants.append(" ".join(s.text for s in retry))
+                for seg in seg_list:
+                    seg["text"]=recover_counts(seg["text"],variants)
     finally:
         os.remove(wav)
 

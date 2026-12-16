@@ -25,11 +25,20 @@ import {
   Headphones,
 } from "lucide-react";
 const api = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
-async function call(path: string, body?: any, method = body ? "POST" : "GET") {
+async function call(
+  path: string,
+  body?: any,
+  method = body ? "POST" : "GET",
+  key = "",
+) {
   const form = body instanceof FormData;
   const res = await fetch(api + path, {
     method,
-    headers: form || !body ? {} : { "Content-Type": "application/json" },
+    headers: {
+      "X-VoiceLedger": "1",
+      ...(key ? { "X-Groq-Key": key } : {}),
+      ...(form || !body ? {} : { "Content-Type": "application/json" }),
+    },
     body: form ? body : JSON.stringify(body),
   });
   const data = await res.json().catch(() => null);
@@ -46,27 +55,7 @@ const money = (v: number) =>
   (v / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
 const pages = ["Overview", "Orders", "Catalogue", "Tasks"];
 const icons = [LayoutGrid, ClipboardList, Package, ListChecks];
-function Wave() {
-  return (
-    <svg
-      className="wave"
-      viewBox="0 0 900 270"
-      preserveAspectRatio="none"
-      aria-hidden
-    >
-      {Array.from({ length: 44 }, (_, i) => (
-        <path
-          key={i}
-          fill="none"
-          stroke={i % 4 ? "#a7ffbb" : "#deff76"}
-          opacity={0.14 + i * 0.006}
-          strokeWidth=".9"
-          d={`M0 ${210 + i * 1.6} C260 ${320 - i * 3},310 ${50 + i * 5},480 ${153 + i * 1.5} S640 ${265 - i * 7},740 ${126 + i * 0.7} S835 ${-64 + i * 5},960 ${85 + i * 3}`}
-        />
-      ))}
-    </svg>
-  );
-}
+import Sound from "./Sound";
 export default function Home() {
   const [page, P] = useState(0),
     [orders, O] = useState<any[]>([]),
@@ -78,6 +67,7 @@ export default function Home() {
     [text, S] = useState(""),
     [doc, D] = useState(""),
     [lang, L] = useState("auto"),
+    [key, setKey] = useState(""),
     [cloud, A] = useState(false),
     [recording, R] = useState(false),
     [writing, H] = useState(false);
@@ -148,7 +138,12 @@ export default function Home() {
       const data = new FormData();
       data.append("file", f);
       data.append("language", lang);
-      const r = await call(isDoc ? "/documents" : "/transcribe", data);
+      const r = await call(
+        isDoc ? "/documents" : "/transcribe",
+        data,
+        "POST",
+        !isDoc && cloud ? key.trim() : "",
+      );
       H(true);
       V(null);
       if (isDoc) D(r.text);
@@ -195,12 +190,17 @@ export default function Home() {
   }
   function submit() {
     run("Checking request", async () => {
-      const r = await call("/assistant", {
-        transcript: text.trim() || doc,
-        document: doc,
-        cloud,
-        job_id: job,
-      });
+      const r = await call(
+        "/assistant",
+        {
+          transcript: text.trim() || doc,
+          document: doc,
+          cloud,
+          job_id: job,
+        },
+        "POST",
+        cloud ? key.trim() : "",
+      );
       if (r.order_id) {
         show(r);
         S("");
@@ -280,7 +280,7 @@ export default function Home() {
                 ? "Order #" + order.order_id
                 : page
                   ? pages[page]
-                  : "Voice workspace"}
+                  : "Order studio"}
             </h1>
           </div>
           {page || order ? (
@@ -538,13 +538,21 @@ export default function Home() {
               {page === 0 && (
                 <>
                   <section className={"hero " + (recording ? "live" : "")}>
-                    <Wave />
+                    <Sound active={recording} />
                     <div>
                       <small>
                         <i />
                         {recording ? "LISTENING" : "VOICE CAPTURE"}
                       </small>
-                      <h2>{recording ? "Listening…" : "Speak your order"}</h2>
+                      <h2>
+                        {recording ? (
+                          "Listening…"
+                        ) : (
+                          <>
+                            Speak your <strong>order.</strong>
+                          </>
+                        )}
+                      </h2>
                       <p>
                         {recording
                           ? "Recording · " + time + "s"
@@ -578,6 +586,43 @@ export default function Home() {
                       </button>
                     ))}
                   </div>
+                  <details className="cloud">
+                    <summary>
+                      {cloud
+                        ? key
+                          ? "Groq cloud enabled"
+                          : "Server AI enabled"
+                        : "Catalogue matching"}{" "}
+                      · Speech &amp; AI settings
+                    </summary>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={cloud}
+                        onChange={(e) => A(e.target.checked)}
+                      />
+                      Use cloud AI for this session
+                    </label>
+                    {cloud && (
+                      <>
+                        <input
+                          type="password"
+                          aria-label="Groq API key"
+                          placeholder="Groq API key (session only)"
+                          autoComplete="off"
+                          value={key}
+                          onChange={(e) => setKey(e.target.value)}
+                        />
+                        <p>
+                          With a Groq key, audio and requests go to Groq for
+                          Whisper Large and Llama extraction. Without a key,
+                          audio stays on the app server and extraction requires
+                          a configured server provider. Clear the key by
+                          reloading.
+                        </p>
+                      </>
+                    )}
+                  </details>
                   <input
                     hidden
                     type="file"
@@ -631,14 +676,6 @@ export default function Home() {
                           />
                         </>
                       )}
-                      <label>
-                        <input
-                          type="checkbox"
-                          checked={cloud}
-                          onChange={(e) => A(e.target.checked)}
-                        />{" "}
-                        Send request to configured AI provider
-                      </label>
                       <div className="row">
                         <button
                           onClick={() =>

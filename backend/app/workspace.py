@@ -1,6 +1,7 @@
 import re
 from typing import TypedDict
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, Header
+from .cloud import cloud_extract
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 from langgraph.graph import StateGraph, START, END
@@ -42,48 +43,10 @@ class Request(BaseModel):
     cloud:bool=False
     job_id:int|None=None
 
-def local_parse(db,text):
-    names={n.lower() for p in db.query(Product) for n in [p.name,p.sku,*p.aliases]}
-    hindi={"चीनी":"sugar","चावल":"rice","आटा":"atta","नमक":"salt","बासमती चावल":"basmati rice","तूर दाल":"toor dal"}
-    hindi.update({"बासमती":"basmati rice","शक्कर":"sugar","तेल":"oil","साबुन":"sabun",
-                  "बिस्कुट":"biscuits","अरहर दाल":"toor dal","मूंग दाल":"moong dal",
-                  "तुअर दाल":"toor dal","तुर दाल":"toor dal","दाल":"dal",
-                  "glucose biscuits":"glucose biscuit","parle-g biscuit":"parle g"})
-    names.update(hindi)
-    units="dozen|boxes|box|bori|peti|bags?|packets?|पैकेट|पैकेट्स|बोरी|बैग|पेटी|दर्जन|kg|किलो"
-    pattern=r"(?<!\w)(?:"+"|".join(map(re.escape,sorted(names,key=len,reverse=True)))+r")(?!\w)"
-    lines=[]
-    end=0
-    for m in re.finditer(pattern,text.lower()):
-        prefix=text[end:m.start()]
-        end=m.end()
-        tokens=re.findall(r"[^\s,;:.]+",prefix)
-        while tokens and re.fullmatch(units+"|of|units?|pcs",tokens[-1],re.I):
-            tokens.pop()
-        q=None
-        for n in (2,1):
-            words=" ".join(tokens[-n:])
-            q=parse_number(words)
-            if q and q<=100000:
-                break
-            q=None
-        unit=re.search(r"("+units+r")\s*(?:of\s*)?$",prefix,re.I)
-        if not q:
-            suffix=re.match(r"\s*[,;:]?\s*(?:qty|quantity|x)\s*[:=]?\s*(\d{1,5})\b",text[end:],re.I)
-            if suffix:
-                words=suffix[1]
-                q=int(words) or None
-                end+=suffix.end()
-        lines.append(SpokenItem(product_text=m[0],product_roman=hindi.get(m[0]),quantity=q,quantity_text=words if q else None,unit=unit[1] if unit else None))
-    customer=next((c.name for c in db.query(Customer) if any(re.search(r"(?<!\w)"+re.escape(n)+r"(?!\w)",text,re.I) for n in [c.name,*c.aliases])),None)
-    days={"कल":"tomorrow","kal":"tomorrow","आज":"today","aaj":"today","सोमवार":"Monday","मंगलवार":"Tuesday","बुधवार":"Wednesday","गुरुवार":"Thursday","शुक्रवार":"Friday","शनिवार":"Saturday","रविवार":"Sunday"}
-    day=re.search(r"today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day|"+"|".join(days),text,re.I)
-    intent="check_stock" if re.search("stock|available|स्टॉक",text,re.I) else "get_quote" if re.search("quote|price|cost|भाव|कीमत",text,re.I) else "create_order" if lines else "other"
-    if re.search(r"रेट|कीमत|भाव|\brate\b|price|quote",text,re.I):
-        intent="get_quote"
-    return Extraction(intent=intent,items=lines,customer_text=customer,deadline_text=day[0] if day else None,deadline_english=days.get(day[0].lower(),day[0]) if day else None)
+from .recognition import local_parse
 
 class State(TypedDict,total=False):
+    key:str
     db:Session
     body:Request
     extraction:Extraction
@@ -92,6 +55,8 @@ class State(TypedDict,total=False):
 def interpret(s):
     b=s["body"]
     try:
+        if b.cloud and s.get("key"):
+            return {"extraction":cloud_extract(b.transcript,s["key"]).extraction}
         return {"extraction":extract(b.transcript).extraction if b.cloud else local_parse(s["db"],b.transcript)}
     except ExtractionFailed as e:
         raise HTTPException(502,"Model unavailable or response invalid. Check provider configuration or use local mode.") from e
@@ -124,5 +89,6 @@ for node in ("draft","lookup"):
 agent=graph.compile()
 
 @router.post("/assistant")
-def assistant(body:Request,db:Session=Depends(get_db)):
-    return agent.invoke({"body":body,"db":db})["result"]
+def assistant(body:Request,db:Session=Depends(get_db),x_groq_key:str|None=Header(None,max_length=256)):
+    return agent.invoke({"body":body,"db":db,"key":x_groq_key if isinstance(x_groq_key,str) else ""})["result"]
+

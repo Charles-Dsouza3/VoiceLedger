@@ -1,4 +1,5 @@
 import os
+from fastapi import Header
 import tempfile
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
@@ -69,6 +70,7 @@ def get_product(sku: str, db: Session = Depends(get_db)):
 
 @app.post("/transcribe")
 def transcribe_audio(
+    x_groq_key: str | None = Header(None, max_length=256),
     file: UploadFile = File(...),
     language: str | None = Form(None),  # "auto" (default), "en" or "hi"
     db: Session = Depends(get_db),
@@ -103,7 +105,11 @@ def transcribe_audio(
 
         names = list(db.scalars(select(Product.name).order_by(Product.name))) if settings.use_asr_hint else None
         try:
-            result = asr.transcribe(tmp_path, hint_terms=names, language=language)
+            if x_groq_key:
+                from .cloud import cloud_speech
+                result = cloud_speech(tmp_path, language, x_groq_key)
+            else:
+                result = asr.transcribe(tmp_path, hint_terms=names, language=language)
         except asr.ASRError as e:
             job.status, job.error = "failed", str(e)
             db.commit()

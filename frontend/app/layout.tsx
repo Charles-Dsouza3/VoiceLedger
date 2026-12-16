@@ -1,6 +1,7 @@
-import "@fontsource-variable/dm-sans";
-import "@fontsource-variable/manrope";
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
+import "./studio.css";
 export const metadata = { title: "VoiceLedger · Business workspace" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

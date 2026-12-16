@@ -17,3 +17,5 @@ eval/cache/
 *.tsbuildinfo
 *.db-*
 *.log
+frontend/out/
+*.private

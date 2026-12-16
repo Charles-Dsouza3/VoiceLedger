@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!frontend
+!frontend/app/**
+!frontend/package*.json
+!frontend/tsconfig.json
+!frontend/next.config.mjs
+!backend
+!backend/app/**
+!backend/requirements.txt
+!backend/alembic/**
+!backend/alembic.ini
+**/__pycache__
+**/node_modules
+**/.next
+**/.env*
+**/*.db
