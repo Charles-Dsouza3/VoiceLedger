@@ -1,0 +1,158 @@
+[
+ {
+  "transcript": "Hello, this is ABC Traders, I need 20 bags of Basmati Rice, 5kg and 10 packets of Sugar, 1kg each. Please deliver everything by Friday.",
+  "extraction": {
+   "intent": "create_order",
+   "customer_text": "ABC Traders",
+   "customer_roman": "ABC Traders",
+   "items": [
+    {
+     "product_text": "Basmati Rice",
+     "product_roman": "Basmati Rice",
+     "quantity": 20,
+     "quantity_text": "20",
+     "unit": "bags",
+     "size_text": "5kg"
+    },
+    {
+     "product_text": "Sugar",
+     "product_roman": "Sugar",
+     "quantity": 10,
+     "quantity_text": "10",
+     "unit": "packets",
+     "size_text": "1kg"
+    }
+   ],
+   "deadline_text": "by Friday",
+   "deadline_english": "Friday"
+  }
+ },
+ {
+  "transcript": "Hi, Gupta Kirana here. Send me 15 packets of Toor Dal, some oil, and 5 boxes of glucose biscuits. I need it by tomorrow evening.",
+  "extraction": {
+   "intent": "create_order",
+   "customer_text": "Gupta Kirana",
+   "customer_roman": "Gupta Kirana",
+   "items": [
+    {
+     "product_text": "Toor Dal",
+     "product_roman": "toor dal",
+     "quantity": 15,
+     "quantity_text": "15",
+     "unit": "packets",
+     "size_text": null
+    },
+    {
+     "product_text": "oil",
+     "product_roman": "oil",
+     "quantity": null,
+     "quantity_text": null,
+     "unit": null,
+     "size_text": null
+    },
+    {
+     "product_text": "glucose biscuits",
+     "product_roman": "glucose biscuits",
+     "quantity": 5,
+     "quantity_text": "5",
+     "unit": "boxes",
+     "size_text": null
+    }
+   ],
+   "deadline_text": "tomorrow evening",
+   "deadline_english": "tomorrow evening"
+  }
+ },
+ {
+  "transcript": "नमस्ते, मैं पटेल होल सेल से बात कर रहा हूँ, मुझे बीस भोरी आटा, दस पकेट चीनी और पांच पकेट तूर डाल चाये, शुक्रवार तक भिज्वा दिजिए.",
+  "extraction": {
+   "intent": "create_order",
+   "customer_text": "पटेल होल सेल",
+   "customer_roman": "Patel Hol Sel",
+   "items": [
+    {
+     "product_text": "आटा",
+     "product_roman": "aata",
+     "quantity": 20,
+     "quantity_text": "बीस",
+     "unit": "भोरी",
+     "size_text": null
+    },
+    {
+     "product_text": "चीनी",
+     "product_roman": "cheeni",
+     "quantity": 10,
+     "quantity_text": "दस",
+     "unit": "पकेट",
+     "size_text": null
+    },
+    {
+     "product_text": "तूर डाल",
+     "product_roman": "toor dal",
+     "quantity": 5,
+     "quantity_text": "पांच",
+     "unit": "पकेट",
+     "size_text": null
+    }
+   ],
+   "deadline_text": "शुक्रवार तक",
+   "deadline_english": "Friday"
+  }
+ },
+ {
+  "transcript": "आईया एक बात बताएए, पास्मदी चावल का स्वाख है क्या, और पांस्कलो वाले बीस बैख का रेट क्या पडेगा.",
+  "extraction": {
+   "intent": "get_quote",
+   "customer_text": null,
+   "customer_roman": null,
+   "items": [
+    {
+     "product_text": "पास्मदी चावल",
+     "product_roman": "pasmadi chawal",
+     "quantity": 20,
+     "quantity_text": "बीस",
+     "unit": "बैख",
+     "size_text": null
+    }
+   ],
+   "deadline_text": null,
+   "deadline_english": null
+  }
+ },
+ {
+  "transcript": "बाई, शर्मा श्टोर से बोल राहूं, पाच पेटी पारलेजी बिस्कित, तो दोजन साबून और तीन भोरी आटा बेज्दो, कल शाम तक चाईए.",
+  "extraction": {
+   "intent": "create_order",
+   "customer_text": "शर्मा श्टोर",
+   "customer_roman": "Sharma Store",
+   "items": [
+    {
+     "product_text": "पारलेजी बिस्कित",
+     "product_roman": "Parleji biscuit",
+     "quantity": 5,
+     "quantity_text": "पाच",
+     "unit": "पेटी",
+     "size_text": null
+    },
+    {
+     "product_text": "साबून",
+     "product_roman": "sabun",
+     "quantity": null,
+     "quantity_text": null,
+     "unit": "दोजन",
+     "size_text": null
+    },
+    {
+     "product_text": "आटा",
+     "product_roman": "aata",
+     "quantity": 3,
+     "quantity_text": "तीन",
+     "unit": "भोरी",
+     "size_text": null
+    }
+   ],
+   "deadline_text": "कल शाम तक",
+   "deadline_english": "tomorrow evening"
+  }
+ }
+]

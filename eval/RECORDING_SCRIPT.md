@@ -1,0 +1,141 @@
+# Recording script
+
+Read each line out loud and save it as `eval/audio/<id>.m4a` (for example `en_001.m4a`).
+
+How to record:
+- Use your phone's voice recorder. 10 to 20 seconds per clip.
+- Speak like a real caller, not like a robot. Small pauses and fillers ("haan", "achha") are fine.
+- For about a third of the clips, do NOT read the sentence word for word: look at it, then say it in your own words.
+- Clips numbered 25 to 32 in each language: record with background noise (fan, TV, street).
+- Clips numbered 33 to 40: hold the phone at arm's length.
+- Ask 2 or 3 friends or family to record some clips (with their permission), then run `set-meta`.
+- If you say a line wrongly, record it again. The answer key assumes the exact words below.
+
+## English
+
+- **en_001** (quiet, dev): Hello, this is Mehta Stationers. I need 8 packets of toor dal and 30 packets of tea powder. Please deliver in three days.
+- **en_002** (quiet, test): Hello, this is Mehta Stationers. I need forty kg of sugar and 8 bottles of ghee. Please deliver by tomorrow.
+- **en_003** (quiet, test): Hello, this is Sharma General Store. I need eight bottles of ghee and six bottles of mustard oil. Please deliver by Friday.
+- **en_004** (quiet, test): Hi, ABC Traders here. Send me 12 packets of salt, 25 pieces of toothpaste and fifteen packets of moong dal. I need it by Monday.
+- **en_005** (quiet, dev): Patel Wholesale speaking. Please send three bottles of mustard oil and 6 jars of water, in three days.
+- **en_006** (quiet, test): Hi, ABC Traders here. Send me 30 jars of water and 25 packets of detergent powder. I need it by Friday.
+- **en_007** (quiet, test): Hi, Patel Wholesale here. Send me 3 pieces of chocolate biscuit and four packets of detergent powder. I need it by tomorrow.
+- **en_008** (quiet, test): Hi, Gupta Kirana here. Send me 12 packets of salt. I need it by the day after tomorrow.
+- **en_009** (quiet, dev): Hello, this is Sharma General Store. I need twenty five pieces of LED bulbs and 5 pieces of notebooks. Please deliver by the day after tomorrow.
+- **en_010** (quiet, test): Hello, this is Sharma General Store. I need fifty bags of basmati rice and 6 bottles of mustard oil. Please deliver by tomorrow.
+- **en_011** (quiet, test): Do you have notebooks in stock?
+- **en_012** (quiet, test): Mehta Stationers speaking. Please send twenty packets of moong dal and 30 bottles of ghee, by Monday.
+- **en_013** (quiet, dev): Hello, this is Mehta Stationers. I need 10 bags of rice, 5 reams of A4 paper and 5 bags of atta. Please deliver by the day after tomorrow.
+- **en_014** (quiet, test): Patel Wholesale speaking. Please send two packets of toor dal, by Monday.
+- **en_015** (quiet, test): Hello, what will be the price for three bags of basmati rice?
+- **en_016** (quiet, test): Hi, Mehta Stationers here. Send me 20 packs of instant noodles and 3 pieces of notebooks. I need it by the day after tomorrow.
+- **en_017** (quiet, dev): Gupta Kirana speaking. Please send three packets of detergent powder, 30 packets of sugar and some moong dal, by the day after tomorrow.
+- **en_018** (quiet, test): Sharma General Store speaking. Please send five pieces of paneer, forty packets of moong dal and twenty five bags of basmati rice, by Monday.
+- **en_019** (quiet, test): Hi, Patel Wholesale here. Send me 4 bags of rice and fifteen bottles of dishwash liquid. I need it by Monday.
+- **en_020** (quiet, test): Hello, this is Sharma General Store. I need thirty boxes of glucose biscuits and some A4 paper. Please deliver by Monday.
+- **en_021** (quiet, dev): Mehta Stationers speaking. Please send 40 bags of basmati rice and 6 bottles of dishwash liquid, by the day after tomorrow.
+- **en_022** (quiet, test): Hi, Patel Wholesale here. Send me eight pieces of chocolate biscuit, 3 packets of sugar and 5 boxes of glucose biscuits. I need it by the day after tomorrow.
+- **en_023** (quiet, test): Mehta Stationers speaking. Please send 25 bottles of mustard oil, by Monday.
+- **en_024** (quiet, test): ABC Traders speaking. Please send ten bottles of oil and 4 bottles of mustard oil, in three days.
+- **en_025** (noisy, dev): Hello, what will be the price for 12 reams of A4 paper?
+- **en_026** (noisy, test): Hello, this is ABC Traders. I need 2 packets of salt and twelve packets of moong dal. Please deliver in three days.
+- **en_027** (noisy, test): Hello, this is Mehta Stationers. I need 2 pieces of notebooks, thirty packets of moong dal and fifteen bottles of ghee. Please deliver by Monday.
+- **en_028** (noisy, test): Hi, Gupta Kirana here. Send me 5 bags of basmati rice and five packs of instant noodles. I need it by tomorrow.
+- **en_029** (noisy, dev): Hi, Patel Wholesale here. Send me 1 dozen notebooks. I need it by Monday.
+- **en_030** (noisy, test): Hello, this is Mehta Stationers. I need fifteen bottles of ghee, 50 packets of moong dal and four bottles of dishwash liquid. Please deliver by Monday.
+- **en_031** (noisy, test): Sharma General Store speaking. Please send twenty bags of rice and twenty five pieces of toothpaste, by tomorrow.
+- **en_032** (noisy, test): Hello, this is Gupta Kirana. I need 15 kg of basmati rice and 15 packets of salt. Please deliver by Friday.
+- **en_033** (far, dev): Hi, ABC Traders here. Send me 30 bottles of ghee, fifteen bottles of dishwash liquid and some tea powder. I need it by the day after tomorrow.
+- **en_034** (far, test): Hi, Mehta Stationers here. Send me 50 bottles of dishwash liquid and 10 packets of tea powder. I need it by tomorrow.
+- **en_035** (far, test): Hello, this is Patel Wholesale. I need 2 dozen toothpaste. Please deliver by Friday.
+- **en_036** (far, test): Hello, this is Sharma General Store. I need four packets of moong dal and five packs of instant noodles. Please deliver in three days.
+- **en_037** (far, dev): Hi, Gupta Kirana here. Send me 30 boxes of glucose biscuits and 15 packets of salt. I need it by the day after tomorrow.
+- **en_038** (far, test): Hi, Sharma General Store here. Send me eight packets of sugar, twelve pieces of notebooks and some basmati rice. I need it by tomorrow evening.
+- **en_039** (far, test): Hello, this is Patel Wholesale. I need three bottles of ghee and 40 packets of sugar. Please deliver by Monday.
+- **en_040** (far, test): ABC Traders speaking. Please send six bags of atta and 50 packets of salt, by tomorrow evening.
+
+## Hindi
+
+- **hi_001** (quiet, dev): पटेल होलसेल की तरफ से बोल रहा हूँ, पच्चीस पैक नूडल्स, पंद्रह नग नोटबुक और पंद्रह पैकेट मूंग दाल चाहिए, शुक्रवार तक।
+- **hi_002** (quiet, test): भैया, शर्मा जनरल स्टोर से बात कर रहा हूँ। दस पेटी ग्लूकोज़ बिस्कुट और पच्चीस रिम A4 पेपर भेज दो, शुक्रवार तक।
+- **hi_003** (quiet, test): भैया, गुप्ता किराना से बात कर रहा हूँ। दो पैकेट मूंग दाल भेज दो, कल शाम तक।
+- **hi_004** (quiet, test): भैया, गुप्ता किराना से बात कर रहा हूँ। पचास बोरी बासमती चावल, पंद्रह पैकेट चीनी और पचास रिम A4 पेपर भेज दो, सोमवार तक।
+- **hi_005** (quiet, dev): गुप्ता किराना की तरफ से बोल रहा हूँ, पांच बोतल तेल और पंद्रह पैकेट मूंग दाल चाहिए, कल तक।
+- **hi_006** (quiet, test): नमस्ते, मैं ए बी सी ट्रेडर्स से बोल रहा हूँ। मुझे तीन नग साबुन और चालीस बोरी बासमती चावल चाहिए। तीन दिन के अंदर भिजवा दीजिए।
+- **hi_007** (quiet, test): शर्मा जनरल स्टोर की तरफ से बोल रहा हूँ, चार पैकेट डिटर्जेंट चाहिए, सोमवार तक।
+- **hi_008** (quiet, test): नमस्ते, मैं पटेल होलसेल से बोल रहा हूँ। मुझे छह पैकेट तूर दाल, पंद्रह बोतल डिशवॉश और बीस पैकेट चीनी चाहिए। सोमवार तक भिजवा दीजिए।
+- **hi_009** (quiet, dev): भैया, गुप्ता किराना से बात कर रहा हूँ। पंद्रह बोरी बासमती चावल और कुछ डिशवॉश भेज दो, कल शाम तक।
+- **hi_010** (quiet, test): गुप्ता किराना की तरफ से बोल रहा हूँ, पंद्रह पेटी ग्लूकोज़ बिस्कुट और पांच बोतल सरसों का तेल चाहिए, कल शाम तक।
+- **hi_011** (quiet, test): शर्मा जनरल स्टोर की तरफ से बोल रहा हूँ, पांच पैकेट डिटर्जेंट, बारह बोरी आटा और पच्चीस बोरी बासमती चावल चाहिए, शुक्रवार तक।
+- **hi_012** (quiet, test): भैया, गुप्ता किराना से बात कर रहा हूँ। आठ पेटी ग्लूकोज़ बिस्कुट और पांच नग LED बल्ब भेज दो, शुक्रवार तक।
+- **hi_013** (quiet, dev): नमस्ते, मैं ए बी सी ट्रेडर्स से बोल रहा हूँ। मुझे पच्चीस नग LED बल्ब और दस नग नोटबुक चाहिए। तीन दिन के अंदर भिजवा दीजिए।
+- **hi_014** (quiet, test): भैया, ए बी सी ट्रेडर्स से बात कर रहा हूँ। पांच पैकेट चाय पत्ती और कुछ सरसों का तेल भेज दो, कल शाम तक।
+- **hi_015** (quiet, test): शर्मा जनरल स्टोर की तरफ से बोल रहा हूँ, तीन पेटी ग्लूकोज़ बिस्कुट, बीस पैक नूडल्स और बारह पैकेट डिटर्जेंट चाहिए, कल तक।
+- **hi_016** (quiet, test): नमस्ते, मैं शर्मा जनरल स्टोर से बोल रहा हूँ। मुझे दस नग LED बल्ब, दो बोरी आटा और कुछ मूंग दाल चाहिए। कल तक भिजवा दीजिए।
+- **hi_017** (quiet, dev): नमस्ते, मैं ए बी सी ट्रेडर्स से बोल रहा हूँ। मुझे तीस नग LED बल्ब और दो बोरी आटा चाहिए। सोमवार तक भिजवा दीजिए।
+- **hi_018** (quiet, test): नमस्ते, मैं गुप्ता किराना से बोल रहा हूँ। मुझे चार पैकेट तूर दाल और आठ पैकेट चीनी चाहिए। परसों तक भिजवा दीजिए।
+- **hi_019** (quiet, test): भैया, शर्मा जनरल स्टोर से बात कर रहा हूँ। एक दर्जन नोटबुक और पचास जार पानी भेज दो, तीन दिन के अंदर।
+- **hi_020** (quiet, test): नमस्ते, मैं पटेल होलसेल से बोल रहा हूँ। मुझे तीन नग पनीर और छह पैकेट चीनी चाहिए। परसों तक भिजवा दीजिए।
+- **hi_021** (quiet, dev): नमस्ते, मैं पटेल होलसेल से बोल रहा हूँ। मुझे चालीस बोतल डिशवॉश चाहिए। परसों तक भिजवा दीजिए।
+- **hi_022** (quiet, test): भैया, गुप्ता किराना से बात कर रहा हूँ। दो नग LED बल्ब और तीस पैकेट चीनी भेज दो, कल शाम तक।
+- **hi_023** (quiet, test): डिशवॉश का स्टॉक है क्या?
+- **hi_024** (quiet, test): भैया, गुप्ता किराना से बात कर रहा हूँ। दो नग नोटबुक और पच्चीस बोतल सरसों का तेल भेज दो, कल तक।
+- **hi_025** (noisy, dev): नमस्ते, मैं शर्मा जनरल स्टोर से बोल रहा हूँ। मुझे बारह बोरी आटा, तीन रिम A4 पेपर और चालीस बोतल डिशवॉश चाहिए। तीन दिन के अंदर भिजवा दीजिए।
+- **hi_026** (noisy, test): पटेल होलसेल की तरफ से बोल रहा हूँ, तीस किलो बासमती चावल और आठ नग टूथपेस्ट चाहिए, कल तक।
+- **hi_027** (noisy, test): नमस्ते, मैं ए बी सी ट्रेडर्स से बोल रहा हूँ। मुझे पच्चीस किलो चीनी और दो पैकेट मूंग दाल चाहिए। कल शाम तक भिजवा दीजिए।
+- **hi_028** (noisy, test): भैया, ए बी सी ट्रेडर्स से बात कर रहा हूँ। दो दर्जन नोटबुक भेज दो, परसों तक।
+- **hi_029** (noisy, dev): नमस्ते, मैं गुप्ता किराना से बोल रहा हूँ। मुझे पचास पैकेट नमक, तीस बोरी बासमती चावल और कुछ डिटर्जेंट चाहिए। कल तक भिजवा दीजिए।
+- **hi_030** (noisy, test): भैया, टूथपेस्ट के पचास नग का रेट क्या पड़ेगा?
+- **hi_031** (noisy, test): भैया, पटेल होलसेल से बात कर रहा हूँ। चालीस पैकेट दाल और पांच बोतल घी भेज दो, परसों तक।
+- **hi_032** (noisy, test): शर्मा जनरल स्टोर की तरफ से बोल रहा हूँ, तीन नग साबुन और पंद्रह बोतल सरसों का तेल चाहिए, कल तक।
+- **hi_033** (far, dev): नमस्ते, मैं पटेल होलसेल से बोल रहा हूँ। मुझे बीस पैकेट तूर दाल, तीन पैकेट चीनी और पांच पैक नूडल्स चाहिए। कल तक भिजवा दीजिए।
+- **hi_034** (far, test): भैया, गुप्ता किराना से बात कर रहा हूँ। बारह नग चॉकलेट बिस्कुट और चार पेटी ग्लूकोज़ बिस्कुट भेज दो, परसों तक।
+- **hi_035** (far, test): भैया, गुप्ता किराना से बात कर रहा हूँ। पांच नग चॉकलेट बिस्कुट और छह पैकेट डिटर्जेंट भेज दो, सोमवार तक।
+- **hi_036** (far, test): नमस्ते, मैं मेहता स्टेशनर्स से बोल रहा हूँ। मुझे पांच पैक नूडल्स और बारह बोतल डिशवॉश चाहिए। कल शाम तक भिजवा दीजिए।
+- **hi_037** (far, dev): भैया, शर्मा जनरल स्टोर से बात कर रहा हूँ। बीस पैकेट मूंग दाल और पांच पैकेट डिटर्जेंट भेज दो, कल तक।
+- **hi_038** (far, test): भैया, नूडल्स के पांच पैक का रेट क्या पड़ेगा?
+- **hi_039** (far, test): नमस्ते, मैं मेहता स्टेशनर्स से बोल रहा हूँ। मुझे दो पैकेट तूर दाल और तीन जार पानी चाहिए। सोमवार तक भिजवा दीजिए।
+- **hi_040** (far, test): नमस्ते, मैं गुप्ता किराना से बोल रहा हूँ। मुझे पांच नग नोटबुक, तीन बोरी आटा और दो पैकेट डिटर्जेंट चाहिए। कल तक भिजवा दीजिए।
+
+## Hinglish
+
+- **hinglish_001** (quiet, dev): Bhai, ABC Traders se bol raha hoon. pandrah packet detergent aur chalis bottle dishwash bhej do. kal tak chahiye.
+- **hinglish_002** (quiet, test): Namaste, Patel wholesale se baat kar raha hoon. chalis pack noodles aur do piece notebook chahiye, parso tak.
+- **hinglish_003** (quiet, test): Bhai, ABC Traders se bol raha hoon. pandrah bottle ghee bhej do. Shukrawar tak chahiye.
+- **hinglish_004** (quiet, test): Mehta stationers se bol rahe hain, pachchis jar paani aur pachas packet toor dal bhijwa dijiye, parso tak.
+- **hinglish_005** (quiet, dev): Bhai, Gupta kirana se bol raha hoon. pandrah piece cheese, tees bottle ghee aur paanch packet detergent bhej do. teen din ke andar chahiye.
+- **hinglish_006** (quiet, test): Bhai, Patel wholesale se bol raha hoon. do rim A4 paper aur pachas piece notebook bhej do. kal tak chahiye.
+- **hinglish_007** (quiet, test): Bhai, noodles ke das pack ka rate kya padega?
+- **hinglish_008** (quiet, test): Sharma general store se bol rahe hain, pachchis bottle tel, bees bottle ghee aur paanch packet detergent bhijwa dijiye, Shukrawar tak.
+- **hinglish_009** (quiet, dev): Namaste, Patel wholesale se baat kar raha hoon. pandrah kilo cheeni aur do bottle ghee chahiye, Shukrawar tak.
+- **hinglish_010** (quiet, test): Namaste, Patel wholesale se baat kar raha hoon. chhe peti glucose biscuit aur paanch bori atta chahiye, kal shaam tak.
+- **hinglish_011** (quiet, test): Sharma general store se bol rahe hain, barah rim A4 paper aur chhe packet cheeni bhijwa dijiye, Shukrawar tak.
+- **hinglish_012** (quiet, test): ghee ka stock hai kya?
+- **hinglish_013** (quiet, dev): ABC Traders se bol rahe hain, pachas packet dal aur das packet moong dal bhijwa dijiye, Shukrawar tak.
+- **hinglish_014** (quiet, test): Bhai, ABC Traders se bol raha hoon. pachchis packet detergent aur kuch dishwash bhej do. parso tak chahiye.
+- **hinglish_015** (quiet, test): Bhai, ABC Traders se bol raha hoon. tees rim A4 paper aur barah piece toothpaste bhej do. somwar tak chahiye.
+- **hinglish_016** (quiet, test): Patel wholesale se bol rahe hain, pachchis bori atta aur das bottle ghee bhijwa dijiye, teen din ke andar.
+- **hinglish_017** (quiet, dev): Bhai, Mehta stationers se bol raha hoon. pachas bottle tel aur do packet cheeni bhej do. kal tak chahiye.
+- **hinglish_018** (quiet, test): Sharma general store se bol rahe hain, pachas packet toor dal aur barah rim A4 paper bhijwa dijiye, teen din ke andar.
+- **hinglish_019** (quiet, test): Bhai, ABC Traders se bol raha hoon. pachchis bottle dishwash bhej do. teen din ke andar chahiye.
+- **hinglish_020** (quiet, test): Bhai, Gupta kirana se bol raha hoon. chalis jar paani bhej do. kal shaam tak chahiye.
+- **hinglish_021** (quiet, dev): Mehta stationers se bol rahe hain, tees bottle ghee aur kuch cheeni bhijwa dijiye, somwar tak.
+- **hinglish_022** (quiet, test): Gupta kirana se bol rahe hain, pachas bottle tel, paanch peti glucose biscuit aur tees packet chai patti bhijwa dijiye, kal shaam tak.
+- **hinglish_023** (quiet, test): Bhai, Gupta kirana se bol raha hoon. ek dozen notebook aur chalis packet detergent bhej do. parso tak chahiye.
+- **hinglish_024** (quiet, test): Mehta stationers se bol rahe hain, aath packet cheeni aur chhe packet moong dal bhijwa dijiye, teen din ke andar.
+- **hinglish_025** (noisy, dev): Namaste, Patel wholesale se baat kar raha hoon. do bori basmati chawal aur barah bottle sarson ka tel chahiye, somwar tak.
+- **hinglish_026** (noisy, test): Namaste, ABC Traders se baat kar raha hoon. tees bottle sarson ka tel aur pandrah packet detergent chahiye, teen din ke andar.
+- **hinglish_027** (noisy, test): Namaste, Gupta kirana se baat kar raha hoon. teen packet toor dal, barah packet chai patti aur do packet detergent chahiye, parso tak.
+- **hinglish_028** (noisy, test): Gupta kirana se bol rahe hain, pachchis kilo cheeni aur teen pack noodles bhijwa dijiye, Shukrawar tak.
+- **hinglish_029** (noisy, dev): Namaste, ABC Traders se baat kar raha hoon. teen piece notebook, tees packet moong dal aur kuch noodles chahiye, kal tak.
+- **hinglish_030** (noisy, test): Bhai, sarson ka tel ke das bottle ka rate kya padega?
+- **hinglish_031** (noisy, test): Namaste, ABC Traders se baat kar raha hoon. pachchis bottle sarson ka tel chahiye, kal tak.
+- **hinglish_032** (noisy, test): Bhai, Gupta kirana se bol raha hoon. das piece LED bulb aur aath piece notebook bhej do. kal shaam tak chahiye.
+- **hinglish_033** (far, dev): Patel wholesale se bol rahe hain, teen piece toothpaste aur paanch rim A4 paper bhijwa dijiye, Shukrawar tak.
+- **hinglish_034** (far, test): Namaste, ABC Traders se baat kar raha hoon. teen pack noodles aur das piece notebook chahiye, teen din ke andar.
+- **hinglish_035** (far, test): Mehta stationers se bol rahe hain, das piece cheese, teen bori atta aur do pack noodles bhijwa dijiye, Shukrawar tak.
+- **hinglish_036** (far, test): Namaste, Patel wholesale se baat kar raha hoon. paanch piece paneer, aath piece LED bulb aur paanch bottle ghee chahiye, teen din ke andar.
+- **hinglish_037** (far, dev): Gupta kirana se bol rahe hain, teen dozen notebook bhijwa dijiye, Shukrawar tak.
+- **hinglish_038** (far, test): Bhai, ABC Traders se bol raha hoon. barah jar paani, do packet moong dal aur pandrah packet detergent bhej do. Shukrawar tak chahiye.
+- **hinglish_039** (far, test): Sharma general store se bol rahe hain, chhe piece toothpaste, tees packet detergent aur kuch ghee bhijwa dijiye, parso tak.
+- **hinglish_040** (far, test): Namaste, Patel wholesale se baat kar raha hoon. pandrah packet detergent aur pachchis bottle sarson ka tel chahiye, parso tak.

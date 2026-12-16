@@ -1,0 +1,15 @@
+services:
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://voiceledger:voiceledger@db:5432/voiceledger
+      ALLOWED_ORIGINS: http://127.0.0.1:3000,http://localhost:3000
+      WHISPER_MODEL_SIZE: small
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh","-c","alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    ports: ["127.0.0.1:8000:8000"]
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:3000:3000"]

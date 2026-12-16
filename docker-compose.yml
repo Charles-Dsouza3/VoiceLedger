@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16
+    container_name: voiceledger_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: voiceledger
+      POSTGRES_PASSWORD: voiceledger
+      POSTGRES_DB: voiceledger
+    ports:
+      - "127.0.0.1:5433:5432"   # host port 5433 so it does not clash with a Postgres already on 5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voiceledger -d voiceledger"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+
