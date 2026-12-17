@@ -30,12 +30,15 @@ async function call(
   body?: any,
   method = body ? "POST" : "GET",
   key = "",
+  useCloud = false,
 ) {
   const form = body instanceof FormData;
   const res = await fetch(api + path, {
     method,
     headers: {
+      ...(api === "/api" ? await sessionHeaders() : {}),
       "X-VoiceLedger": "1",
+      ...(useCloud ? { "X-Cloud": "1" } : {}),
       ...(key ? { "X-Groq-Key": key } : {}),
       ...(form || !body ? {} : { "Content-Type": "application/json" }),
     },
@@ -55,8 +58,25 @@ const money = (v: number) =>
   (v / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
 const pages = ["Overview", "Orders", "Catalogue", "Tasks"];
 const icons = [LayoutGrid, ClipboardList, Package, ListChecks];
+import Access from "./Access";
+import { sessionHeaders } from "./auth";
 import Sound from "./Sound";
 export default function Home() {
+  return (
+    <Access>
+      {(business, controls) => (
+        <Studio business={business} controls={controls} />
+      )}
+    </Access>
+  );
+}
+function Studio({
+  business,
+  controls,
+}: {
+  business: string;
+  controls: React.ReactNode;
+}) {
   const [page, P] = useState(0),
     [orders, O] = useState<any[]>([]),
     [products, B] = useState<any[]>([]),
@@ -143,6 +163,7 @@ export default function Home() {
         data,
         "POST",
         !isDoc && cloud ? key.trim() : "",
+        !isDoc && cloud,
       );
       H(true);
       V(null);
@@ -264,10 +285,12 @@ export default function Home() {
             );
           })}
         </nav>
+        {controls}
         <footer>
           <b>VL</b>
           <div>
-            My business<span>Owner workspace</span>
+            {business}
+            <span>Owner workspace</span>
           </div>
         </footer>
       </aside>
@@ -615,9 +638,8 @@ export default function Home() {
                         />
                         <p>
                           With a Groq key, audio and requests go to Groq for
-                          Whisper Large and Llama extraction. Without a key,
-                          audio stays on the app server and extraction requires
-                          a configured server provider. Clear the key by
+                          Whisper Large and Llama extraction. Leave the field
+                          empty to use a configured server key. Clear the key by
                           reloading.
                         </p>
                       </>

@@ -1,0 +1,94 @@
+.auth-stage {
+  position:relative;isolation:isolate;overflow:hidden;display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;min-height:544px;
+}
+.auth-poster {
+  position:absolute;inset:0 auto 0 0;width:53%;overflow:hidden;pointer-events:none;
+  background:linear-gradient(0deg,#14120ecc,transparent 55%),var(--art);
+}
+.poster-right {inset:0 0 0 auto}
+.auth-poster span {position:absolute;left:9%;bottom:8%;font:600 3.5rem/1 var(--display);color:#f9ebca}
+.poster-right span {left:25%}
+.auth-wave {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  fill: var(--surface);
+}
+.poster-right .auth-wave { transform: scaleX(-1); }
+.auth-poster[aria-hidden=true] { visibility: hidden; }
+.has-switched .auth-poster[aria-hidden=true] span {
+  animation: poster-title 120ms ease-in reverse both;
+}
+.has-switched .auth-poster[aria-hidden=false] span {
+  animation: poster-title 180ms 740ms ease-out both;
+}
+@keyframes poster-title {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Pull the old edge out, then let the incoming wave stretch and settle. */
+.has-switched .auth-poster[aria-hidden=true] {
+  animation: hide-poster 360ms both;
+}
+.has-switched .auth-poster[aria-hidden=true] path {
+  animation: wave-out 360ms ease-in both;
+}
+.has-switched .auth-poster[aria-hidden=false] {
+  animation: show-poster 600ms 300ms both;
+}
+.has-switched .auth-poster[aria-hidden=false] path {
+  animation: wave-in 600ms 300ms cubic-bezier(.22,.7,.28,1) both;
+}
+@keyframes hide-poster {
+  0%, 99% { visibility: visible; }
+  100% { visibility: hidden; }
+}
+@keyframes show-poster {
+  0% { visibility: hidden; }
+  1%, 100% { visibility: visible; }
+}
+@keyframes wave-out {
+  45% { d: path("M 59 0 C 80 32 39 34 67 57 C 90 75 65 87 63 100 H 102 V 0 Z"); }
+  100% { d: path("M -3 0 C -3 20 -3 35 -3 50 C -3 65 -3 80 -3 100 H 102 V 0 Z"); }
+}
+@keyframes wave-in {
+  0% { d: path("M -3 0 C -3 20 -3 35 -3 50 C -3 65 -3 80 -3 100 H 102 V 0 Z"); }
+  42% { d: path("M 48 0 C 51 26 99 32 70 53 C 36 75 82 79 68 100 H 102 V 0 Z"); }
+  72% { d: path("M 76 0 C 98 17 97 34 88 49 C 72 72 91 82 88 100 H 102 V 0 Z"); }
+  100% { d: path("M 72 0 C 87 14 103 28 94 49 C 87 67 76 79 84 100 H 102 V 0 Z"); }
+}
+
+
+.auth-form {position:relative;grid-column:2;width:80%;margin:32px auto}
+.is-registering .auth-form {grid-column:1}
+.auth-form .section-heading {gap:8px}
+.auth-form .section-heading h2 {font-size:clamp(1.45rem,3vw,2rem)}
+.auth-form form div {gap:4px;justify-content:space-between}
+.auth-form .text-button {padding-inline:0;font-size:.8rem}
+.auth-form [aria-invalid=true] {border-color:var(--warning)}
+.has-switched .auth-form { animation: reveal-form 320ms 280ms both; }
+@keyframes reveal-form {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 800px) {
+  .account {width:min(94vw,440px)}
+  .auth-stage {display:block;min-height:0}
+  .auth-poster { width: 100%; height: 130px; background-position: 65% 32%; }
+  .auth-poster span { font-size: clamp(1.8rem, 9vw, 2.25rem); left: 6%; bottom: 24%; }
+  .auth-poster .auth-wave { transform: none; inset: auto 0 -1px; height: 100%; }
+  .auth-wave path { transform: translate(100px, 0) rotate(90deg); }
+  .poster-right .auth-wave { transform: scaleX(-1); }
+  .auth-form { width: auto; margin: 0; padding: 138px clamp(18px, 6vw, 32px) 22px; gap: 12px; }
+  .auth-form h2 { font-size: 1.75rem; }
+  .auth-form input { margin-top: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-stage * { animation: none !important; }
+}
+

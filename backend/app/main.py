@@ -70,6 +70,7 @@ def get_product(sku: str, db: Session = Depends(get_db)):
 
 @app.post("/transcribe")
 def transcribe_audio(
+    x_cloud: str | None = Header(None),
     x_groq_key: str | None = Header(None, max_length=256),
     file: UploadFile = File(...),
     language: str | None = Form(None),  # "auto" (default), "en" or "hi"
@@ -105,6 +106,7 @@ def transcribe_audio(
 
         names = list(db.scalars(select(Product.name).order_by(Product.name))) if settings.use_asr_hint else None
         try:
+            if x_cloud=="1" and not x_groq_key: x_groq_key=os.getenv("GROQ_API_KEY")
             if x_groq_key:
                 from .cloud import cloud_speech
                 result = cloud_speech(tmp_path, language, x_groq_key)
@@ -277,3 +279,4 @@ def order_events(order_id: int, db: Session = Depends(get_db)):
 
 from .workspace import router
 app.include_router(router)
+

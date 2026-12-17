@@ -20,3 +20,4 @@ jiwer>=3.0
 pymupdf>=1.25
 rapidocr-onnxruntime
 langgraph>=1
+PyJWT[crypto]>=2.10

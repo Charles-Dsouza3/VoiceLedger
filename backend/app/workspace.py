@@ -1,4 +1,4 @@
-import re
+import os
 from typing import TypedDict
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, Header
 from .cloud import cloud_extract
@@ -55,8 +55,8 @@ class State(TypedDict,total=False):
 def interpret(s):
     b=s["body"]
     try:
-        if b.cloud and s.get("key"):
-            return {"extraction":cloud_extract(b.transcript,s["key"]).extraction}
+        if b.cloud and (s.get("key") or os.getenv("GROQ_API_KEY")):
+            return {"extraction":cloud_extract(b.transcript,s["key"] or os.environ["GROQ_API_KEY"]).extraction}
         return {"extraction":extract(b.transcript).extraction if b.cloud else local_parse(s["db"],b.transcript)}
     except ExtractionFailed as e:
         raise HTTPException(502,"Model unavailable or response invalid. Check provider configuration or use local mode.") from e
@@ -91,4 +91,6 @@ agent=graph.compile()
 @router.post("/assistant")
 def assistant(body:Request,db:Session=Depends(get_db),x_groq_key:str|None=Header(None,max_length=256)):
     return agent.invoke({"body":body,"db":db,"key":x_groq_key if isinstance(x_groq_key,str) else ""})["result"]
+
+
 
