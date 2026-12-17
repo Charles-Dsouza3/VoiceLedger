@@ -1,6 +1,6 @@
 # VoiceLedger
 
-Single-business pilot for reviewing spoken orders. The hosted entry point protects one workspace with owner authentication. The local preview is unauthenticated and must stay on loopback. There is no tenant separation.
+Hosted business accounts use Neon Auth and isolated PostgreSQL schemas. The local preview uses a shared SQLite demo and must stay on loopback.
 
 ## Try it
 
@@ -57,10 +57,14 @@ The benchmark uses a temporary seeded database. Restore the five original m4a fi
 
 See [the text evaluation](eval/EXTRACTION.md) and [local speech evaluation](eval/LOCAL_RESULTS.md). Run python -m app.train from backend to refit the development-only phrase mapping. A second and third speech decode can help resolve unreadable Hindi quantities in short clips on the local small model. Keep the original request available during review. Check all prices, units, quantities, dates and names before approval.
 
-## Hosted pilot
+## Hosted sign-in and recovery
 
-The root Dockerfile exports the Next.js frontend and serves it alongside FastAPI under /api. Use app.hosted behind HTTPS. Never publish app.main or app.local directly. Set the private DATABASE_URL to the PostgreSQL connection using the postgresql+psycopg scheme. Set OWNER_SHA256 to the lowercase SHA-256 digest of a high-entropy random password stored privately. The HTTP Basic username is owner. Rotate the password by changing its digest and redeploying. Close the private browser window after use. Only the readiness probe at /ready is public.
+Open https://voiceledger-studio.onrender.com and choose Sign in or Create account. Sign in with Google or register with an email address, business name and password. Enter the email code to finish verification. Forgot password requests a reset code. Resetting the password ends existing provider sessions. A previously issued short-lived signed token can remain valid until expiry.
 
-The container runs Alembic on startup. DEMO_CATALOGUE=1 populates sample data on an empty database. The hosted CPU fallback uses multilingual Whisper tiny to reduce memory. Use the local small model for the measured results. Heavy audio or OCR may exceed free hosting limits. Groq mode requires the owner's own key. No credentials belong in Git. The local Docker Compose configuration is a separate development setup.
+After first sign-in, choose a business name. Only the original owner should select Link the original owner workspace and supply the original password during setup. Complete this before opening a new workspace. The connection is one-time. Keep the login file private. Other registrations get new workspaces with sample products and customers and no imported orders.
 
-Before onboarding other businesses, add individual identities and tenant isolation, upload limits at the reverse proxy, scan isolation, retention and deletion controls, throttling, monitoring, backup restoration tests and a separate evaluation set with additional speakers.
+Each identity owns one workspace. Multiple staff per business and invitations are not implemented. The public landing page and sign-in use Burgundy, Midnight or Lagoon. The theme preference is stored on the device. The sign-in transition adapts the Kinetic Fitness liquid wave.
+
+The root Dockerfile exports Next.js and runs app.hosted. The public site calls the Neon Auth endpoint in frontend/app/auth.ts. The server verifies signed tokens against the same branch in backend/app/business.py. Maintain the trusted origin in Neon, use HTTPS and keep DATABASE_URL, OWNER_SHA256 and the optional GROQ_API_KEY in the host environment. Configure dedicated Google OAuth credentials and email delivery before a broad rollout. The hosted CPU fallback uses Whisper tiny. The recorded benchmark used small.
+
+The SQL role requires permission to create schemas. Alembic upgrades the original public schema. Migrate existing business schemas separately when making future schema changes. Retain the namespace map in public.vl_accounts in backups. Test restores, rate limits and retention before wider use.
