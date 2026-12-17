@@ -41,24 +41,10 @@ function inkFrame(x: number, y: number, reach: number, t: number) {
     );
     const cx = Math.round(x + distance * Math.cos(a));
     const cy = Math.round(y + distance * Math.sin(a));
-    path +=
-      "M" +
-      (cx - size) +
-      " " +
-      cy +
-      "a" +
-      size +
-      " " +
-      size +
-      " 0 1 1 " +
-      2 * size +
-      " 0a" +
-      size +
-      " " +
-      size +
-      " 0 1 1 " +
-      -2 * size +
-      " 0Z";
+    // Cubic curves keep the same segment count even at zero radius.
+    // A zero-length SVG arc may be dropped by the browser during interpolation.
+    const k = size * 0.552285;
+    path += `M${cx - size} ${cy}c0 ${-k} ${size - k} ${-size} ${size} ${-size}c${k} 0 ${size} ${size - k} ${size} ${size}c0 ${k} ${k - size} ${size} ${-size} ${size}c${-k} 0 ${-size} ${k - size} ${-size} ${-size}Z`;
   }
   return 'path("' + path + '")';
 }
@@ -81,7 +67,21 @@ function burgundyRim() {
   return rim;
 }
 
-export function revealTheme(picker: HTMLElement, apply: () => void) {
+// Chrome can still be compositing the last snapshot when another theme is
+// selected. Release it before starting a new capture, keeping only the latest choice.
+let active: ViewTransition | undefined;
+let selection = 0;
+export async function revealTheme(picker: HTMLElement, apply: () => void) {
+  const id = ++selection;
+  if (active) {
+    const previous = active;
+    // Do not interrupt a snapshot while it is being painted.
+    await previous.finished.catch(() => {});
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+    if (id !== selection) return;
+  }
   if (
     !document.startViewTransition ||
     matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -104,10 +104,15 @@ export function revealTheme(picker: HTMLElement, apply: () => void) {
       rim = burgundyRim();
     }
   });
-  const cleanup = () => rim?.ownerSVGElement?.remove();
+  active = transition;
+  const cleanup = () => {
+    rim?.ownerSVGElement?.remove();
+    if (active === transition) active = undefined;
+  };
   transition.finished.then(cleanup, cleanup);
   transition.ready
     .then(() => {
+      if (id !== selection) return;
       const clipPath = Array.from({ length: 19 }, (_, i) =>
         inkFrame(x, y, reach, i / 18),
       );
