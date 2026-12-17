@@ -29,7 +29,6 @@ async function call(
   path: string,
   body?: any,
   method = body ? "POST" : "GET",
-  key = "",
   useCloud = false,
   retry = true,
 ): Promise<any> {
@@ -40,13 +39,12 @@ async function call(
       ...(api === "/api" ? await sessionHeaders(!retry) : {}),
       "X-VoiceLedger": "1",
       ...(useCloud ? { "X-Cloud": "1" } : {}),
-      ...(key ? { "X-Groq-Key": key } : {}),
       ...(form || !body ? {} : { "Content-Type": "application/json" }),
     },
     body: form ? body : JSON.stringify(body),
   });
   if (res.status === 401 && retry && api === "/api")
-    return call(path, body, method, key, useCloud, false) as Promise<any>;
+    return call(path, body, method, useCloud, false) as Promise<any>;
   const data = await res.json().catch(() => null);
   if (!res.ok)
     throw Error(
@@ -91,7 +89,6 @@ function Studio({
     [text, S] = useState(""),
     [doc, D] = useState(""),
     [lang, L] = useState("auto"),
-    [key, setKey] = useState(""),
     [cloud, A] = useState(false),
     [recording, R] = useState(false),
     [writing, H] = useState(false);
@@ -168,7 +165,6 @@ function Studio({
         isDoc ? "/documents" : "/transcribe",
         data,
         "POST",
-        !isDoc && cloud ? key.trim() : "",
         !isDoc && cloud,
       );
       H(true);
@@ -226,7 +222,6 @@ function Studio({
           job_id: job,
         },
         "POST",
-        cloud ? key.trim() : "",
       );
       if (r.order_id) {
         show(r);
@@ -634,12 +629,8 @@ function Studio({
                   )}
                   <details className="cloud">
                     <summary>
-                      {cloud
-                        ? key
-                          ? "Groq cloud enabled"
-                          : "Server AI enabled"
-                        : "Catalogue matching"}{" "}
-                      · Speech &amp; AI settings
+                      {cloud ? "Cloud AI enabled" : "Catalogue matching"} ·
+                      Speech &amp; AI settings
                     </summary>
                     <label>
                       <input
@@ -650,22 +641,11 @@ function Studio({
                       Use cloud AI for this session
                     </label>
                     {cloud && (
-                      <>
-                        <input
-                          type="password"
-                          aria-label="Groq API key"
-                          placeholder="Groq API key (session only)"
-                          autoComplete="off"
-                          value={key}
-                          onChange={(e) => setKey(e.target.value)}
-                        />
-                        <p>
-                          With a Groq key, audio and requests go to Groq for
-                          Whisper Large and GPT-OSS extraction. Leave the field
-                          empty to use a configured server key. Clear the key by
-                          reloading.
-                        </p>
-                      </>
+                      <p>
+                        VoiceLedger sends audio and request text to Groq for
+                        transcription and order extraction. Only share data you
+                        have permission to send.
+                      </p>
                     )}
                   </details>
                   <input

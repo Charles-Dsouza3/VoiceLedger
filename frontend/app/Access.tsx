@@ -4,6 +4,12 @@ import { ArrowRight, AudioLines, Check, LogOut } from "lucide-react";
 import { auth, profile } from "./auth";
 import { Intro, Ribbons } from "./Motion";
 import Sound from "./Sound";
+const themes = ["Burgundy", "Midnight", "Lagoon"];
+function applyTheme(value: string | null | undefined) {
+  const theme = themes.find((name) => name === value) ?? themes[0];
+  document.documentElement.dataset.theme = theme;
+  return theme;
+}
 type Screen =
   | "home"
   | "login"
@@ -86,9 +92,24 @@ export default function Access({
     }
   }
   useEffect(() => {
-    const saved = localStorage.getItem("vl.theme") || "Burgundy";
-    T(saved);
-    document.documentElement.dataset.theme = saved;
+    function restoreTheme() {
+      let value = document.documentElement.dataset.theme;
+      try {
+        value = localStorage.getItem("vl.theme") ?? undefined;
+      } catch {
+        /* Storage may be disabled. */
+      }
+      T(applyTheme(value));
+    }
+    restoreTheme();
+    window.addEventListener("storage", restoreTheme);
+    window.addEventListener("pageshow", restoreTheme);
+    return () => {
+      window.removeEventListener("storage", restoreTheme);
+      window.removeEventListener("pageshow", restoreTheme);
+    };
+  }, []);
+  useEffect(() => {
     if (hosted)
       auth
         .getSession({ query: {} })
@@ -105,14 +126,19 @@ export default function Access({
     <select
       aria-label="Theme"
       className="theme"
+      autoComplete="off"
       value={theme}
       onChange={(e) => {
-        T(e.target.value);
-        localStorage.setItem("vl.theme", e.target.value);
-        document.documentElement.dataset.theme = e.target.value;
+        const next = applyTheme(e.currentTarget.value);
+        T(next);
+        try {
+          localStorage.setItem("vl.theme", next);
+        } catch {
+          /* Keep this tab usable without persistent storage. */
+        }
       }}
     >
-      {["Burgundy", "Midnight", "Lagoon"].map((x) => (
+      {themes.map((x) => (
         <option key={x}>{x}</option>
       ))}
     </select>
