@@ -4,6 +4,7 @@ import "./style.css";
 import "./studio.css";
 import "./wave.css";
 import "./access.css";
+import "./motion.css";
 export const metadata = { title: "VoiceLedger · Business workspace" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

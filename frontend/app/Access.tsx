@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { ArrowRight, AudioLines, Check, LogOut } from "lucide-react";
 import { auth, profile } from "./auth";
+import { Intro, Ribbons } from "./Motion";
 import Sound from "./Sound";
 type Screen =
   | "home"
@@ -42,8 +43,15 @@ export default function Access({
     [owner, O] = useState(""),
     [password, P] = useState(""),
     [otp, D] = useState("");
+  const [intro, finish] = useState(true);
+  useEffect(() => {
+    const id = setTimeout(() => finish(false), 1900);
+    return () => clearTimeout(id);
+  }, []);
   const hosted = process.env.NEXT_PUBLIC_API_URL === "/api";
   function go(next: Screen) {
+    finish(false);
+    window.scrollTo(0, 0);
     F(
       (next === "register" && mode === "login") ||
         (next === "login" && mode === "register"),
@@ -83,7 +91,7 @@ export default function Access({
     document.documentElement.dataset.theme = saved;
     if (hosted)
       auth
-        .getSession({query:{}})
+        .getSession({ query: {} })
         .then((r) => {
           if (r.data?.user) run(enter);
         })
@@ -174,288 +182,295 @@ export default function Access({
     }
   }
   return (
-    <div className="welcome">
-      <div className="mast">
-        <button className="word" disabled={busy} onClick={() => go("home")}>
-          <AudioLines />
-          VoiceLedger
-        </button>
-        <div>
-          {picker}
-          {mode === "setup" ? (
-            <button onClick={() => run(logout)}>Sign out</button>
-          ) : (
-            <button
-              className="ink"
-              disabled={busy}
-              onClick={() => go(register ? "login" : "register")}
-            >
-              {register ? "Sign in" : "Get started"}
-              <ArrowRight />
-            </button>
-          )}
+    <>
+      {intro && <Intro />}
+      <div className={"welcome " + (intro ? "opening" : "")}>
+        <div className="mast">
+          <button className="word" disabled={busy} onClick={() => go("home")}>
+            <AudioLines />
+            VoiceLedger
+          </button>
+          <div>
+            {picker}
+            {mode === "setup" ? (
+              <button onClick={() => run(logout)}>Sign out</button>
+            ) : (
+              <button
+                className="ink"
+                disabled={busy}
+                onClick={() => go(register ? "login" : "register")}
+              >
+                {register ? "Sign in" : "Get started"}
+                <ArrowRight />
+              </button>
+            )}
+          </div>
         </div>
-      </div>
-      {mode === "home" ? (
-        <>
-          <section className="cover">
-            <div className="pitch">
-              <small>ENGLISH · हिन्दी · HINGLISH</small>
-              <h1>
-                From voice note
-                <br />
-                to <i>order.</i>
-              </h1>
-              <p>
-                Capture customer requests, check stock and prepare invoices.
-                Review every detail before you confirm.
-              </p>
-              <div>
-                <button
-                  className="ink"
-                  disabled={busy}
-                  onClick={() => go("register")}
-                >
-                  Create account <ArrowRight />
-                </button>
-                <button disabled={busy} onClick={() => go("login")}>
-                  Sign in
-                </button>
-              </div>
-              {!hosted && (
-                <button onClick={() => run(enter)}>Open local preview</button>
-              )}
-            </div>
-            <div className="art">
-              <Sound active={false} />
-              <div className="sample">
-                <small>
-                  <AudioLines /> SAMPLE REQUEST
-                </small>
-                <q>Friday tak 20 bags of basmati rice bhej do.</q>
+        {mode === "home" && notice && <p role="alert">{notice}</p>}
+        {mode === "home" ? (
+          <>
+            <section className="cover">
+              <div className="pitch">
+                <small>ENGLISH · हिन्दी · HINGLISH</small>
+                <h1>
+                  From voice note
+                  <br />
+                  to <i>order.</i>
+                </h1>
+                <p>
+                  Capture customer requests, check stock and prepare invoices.
+                  Review every detail before you confirm.
+                </p>
                 <div>
-                  <Check /> Basmati rice · 20 bags · Friday
+                  <button
+                    className="ink"
+                    disabled={busy}
+                    onClick={() => go("register")}
+                  >
+                    Create account <ArrowRight />
+                  </button>
+                  <button disabled={busy} onClick={() => go("login")}>
+                    Sign in
+                  </button>
+                </div>
+                {!hosted && (
+                  <button onClick={() => run(enter)}>Open local preview</button>
+                )}
+              </div>
+              <div className="art">
+                <Ribbons />
+                <Sound active={false} />
+                <div className="sample">
+                  <small>
+                    <AudioLines /> SAMPLE REQUEST
+                  </small>
+                  <q>Friday tak 20 bags of basmati rice bhej do.</q>
+                  <div>
+                    <Check /> Basmati rice · 20 bags · Friday
+                  </div>
                 </div>
               </div>
+            </section>
+            <div className="benefits">
+              {[
+                [
+                  "01",
+                  "Capture",
+                  "Speak, upload a recording or type an order.",
+                ],
+                [
+                  "02",
+                  "Check",
+                  "Compare quantities with a purchase order and flag differences.",
+                ],
+                [
+                  "03",
+                  "Approve",
+                  "Confirm the order to update stock and prepare a draft invoice.",
+                ],
+              ].map(([n, t, d]) => (
+                <div key={n}>
+                  <small>{n}</small>
+                  <h2>{t}</h2>
+                  <p>{d}</p>
+                </div>
+              ))}
             </div>
-          </section>
-          <div className="benefits">
-            {[
-              ["01", "Capture", "Speak, upload a recording or type an order."],
-              [
-                "02",
-                "Check",
-                "Compare quantities with a purchase order and flag differences.",
-              ],
-              [
-                "03",
-                "Approve",
-                "Confirm the order to update stock and prepare a draft invoice.",
-              ],
-            ].map(([n, t, d]) => (
-              <div key={n}>
-                <small>{n}</small>
-                <h2>{t}</h2>
-                <p>{d}</p>
+          </>
+        ) : (
+          <div
+            className={
+              "auth-stage " +
+              (register ? "is-registering " : "") +
+              (flip ? "has-switched" : "")
+            }
+          >
+            {[false, true].map((right) => (
+              <div
+                key={String(right)}
+                aria-hidden={right !== register}
+                className={
+                  "auth-poster " + (right ? "poster-right" : "poster-left")
+                }
+              >
+                <Sound active={false} />
+                <span>VoiceLedger</span>
+                <svg
+                  className="auth-wave"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path d="M 72 0 C 87 14 103 28 94 49 C 87 67 76 79 84 100 H 102 V 0 Z" />
+                </svg>
               </div>
             ))}
-          </div>
-          {notice && <p role="alert">{notice}</p>}
-        </>
-      ) : (
-        <div
-          className={
-            "auth-stage " +
-            (register ? "is-registering " : "") +
-            (flip ? "has-switched" : "")
-          }
-        >
-          {[false, true].map((right) => (
-            <div
-              key={String(right)}
-              aria-hidden={right !== register}
-              className={
-                "auth-poster " + (right ? "poster-right" : "poster-left")
-              }
-            >
-              <Sound active={false} />
-              <span>VoiceLedger</span>
-              <svg
-                className="auth-wave"
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                aria-hidden="true"
+            <section key={mode} className="auth-form">
+              <small>
+                VOICELEDGER / {mode === "setup" ? "BUSINESS" : "ACCOUNT"}
+              </small>
+              <h2>
+                {login
+                  ? "Welcome back"
+                  : register
+                    ? "Join VoiceLedger"
+                    : mode === "setup"
+                      ? "Your business"
+                      : mode === "forgot"
+                        ? "Forgot password?"
+                        : labels[mode]}
+              </h2>
+              {(login || register) && (
+                <>
+                  <button
+                    className="google"
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        check(
+                          await auth.signIn.social({
+                            provider: "google",
+                            callbackURL: location.origin + "/",
+                          }),
+                        );
+                      })
+                    }
+                  >
+                    <b>G</b>Continue with Google
+                  </button>
+                  <div className="separator">or use email</div>
+                </>
+              )}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  run(submit);
+                }}
               >
-                <path d="M 72 0 C 87 14 103 28 94 49 C 87 67 76 79 84 100 H 102 V 0 Z" />
-              </svg>
-            </div>
-          ))}
-          <section key={mode} className="auth-form">
-            <small>
-              VOICELEDGER / {mode === "setup" ? "BUSINESS" : "ACCOUNT"}
-            </small>
-            <h2>
-              {login
-                ? "Welcome back"
-                : register
-                  ? "Join VoiceLedger"
-                  : mode === "setup"
-                    ? "Your business"
-                    : mode === "forgot"
-                      ? "Forgot password?"
-                      : labels[mode]}
-            </h2>
-            {(login || register) && (
-              <>
+                {(register || mode === "setup") && (
+                  <label>
+                    Business name
+                    <input
+                      required
+                      maxLength={90}
+                      autoComplete="organization"
+                      value={business}
+                      onChange={(e) => B(e.target.value)}
+                    />
+                  </label>
+                )}
+                {mode === "setup" && (
+                  <>
+                    <p>New workspaces start with a sample catalogue.</p>
+                    <label className="claim">
+                      <input
+                        type="checkbox"
+                        checked={claim}
+                        onChange={(e) => C(e.target.checked)}
+                      />
+                      Link the original owner workspace
+                    </label>
+                    {claim && (
+                      <label>
+                        Previous owner password
+                        <input
+                          required
+                          type="password"
+                          value={owner}
+                          onChange={(e) => O(e.target.value)}
+                        />
+                      </label>
+                    )}
+                  </>
+                )}
+                {(login || register || mode === "forgot") && (
+                  <label>
+                    Email address
+                    <input
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => E(e.target.value)}
+                    />
+                  </label>
+                )}
+                {(mode === "verify" || mode === "reset") && (
+                  <label>
+                    Enter the code emailed to {email}
+                    <input
+                      required
+                      autoComplete="one-time-code"
+                      inputMode="numeric"
+                      value={otp}
+                      onChange={(e) => D(e.target.value.trim())}
+                    />
+                  </label>
+                )}
+                {(login || register || mode === "reset") && (
+                  <label>
+                    {mode === "reset" ? "New password" : "Password"}
+                    <input
+                      required
+                      type="password"
+                      placeholder={login ? "" : "At least 10 characters"}
+                      minLength={login ? 1 : 10}
+                      maxLength={128}
+                      autoComplete={login ? "current-password" : "new-password"}
+                      value={password}
+                      onChange={(e) => P(e.target.value)}
+                    />
+                  </label>
+                )}
+                {login && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => go("forgot")}
+                  >
+                    Forgot password?
+                  </button>
+                )}
+                {notice && <p role="alert">{notice}</p>}
+                <button className="ink" disabled={busy}>
+                  {busy ? "Please wait…" : labels[mode]}
+                  <ArrowRight />
+                </button>
+              </form>
+              {mode === "verify" && (
                 <button
-                  className="google"
                   disabled={busy}
                   onClick={() =>
                     run(async () => {
                       check(
-                        await auth.signIn.social({
-                          provider: "google",
-                          callbackURL: location.origin + "/",
+                        await auth.emailOtp.sendVerificationOtp({
+                          email,
+                          type: "email-verification",
                         }),
                       );
+                      N("New code requested.");
                     })
                   }
                 >
-                  <b>G</b>Continue with Google
+                  Resend code
                 </button>
-                <div className="separator">or use email</div>
-              </>
-            )}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                run(submit);
-              }}
-            >
-              {(register || mode === "setup") && (
-                <label>
-                  Business name
-                  <input
-                    required
-                    maxLength={90}
-                    autoComplete="organization"
-                    value={business}
-                    onChange={(e) => B(e.target.value)}
-                  />
-                </label>
               )}
-              {mode === "setup" && (
-                <>
-                  <p>New workspaces start with a sample catalogue.</p>
-                  <label className="claim">
-                    <input
-                      type="checkbox"
-                      checked={claim}
-                      onChange={(e) => C(e.target.checked)}
-                    />
-                    Link the original owner workspace
-                  </label>
-                  {claim && (
-                    <label>
-                      Previous owner password
-                      <input
-                        required
-                        type="password"
-                        value={owner}
-                        onChange={(e) => O(e.target.value)}
-                      />
-                    </label>
-                  )}
-                </>
-              )}
-              {(login || register || mode === "forgot") && (
-                <label>
-                  Email address
-                  <input
-                    type="email"
-                    required
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => E(e.target.value)}
-                  />
-                </label>
-              )}
-              {(mode === "verify" || mode === "reset") && (
-                <label>
-                  Enter the code emailed to {email}
-                  <input
-                    required
-                    autoComplete="one-time-code"
-                    inputMode="numeric"
-                    value={otp}
-                    onChange={(e) => D(e.target.value.trim())}
-                  />
-                </label>
-              )}
-              {(login || register || mode === "reset") && (
-                <label>
-                  {mode === "reset" ? "New password" : "Password"}
-                  <input
-                    required
-                    type="password"
-                    placeholder={login ? "" : "At least 10 characters"}
-                    minLength={login ? 1 : 10}
-                    maxLength={128}
-                    autoComplete={login ? "current-password" : "new-password"}
-                    value={password}
-                    onChange={(e) => P(e.target.value)}
-                  />
-                </label>
-              )}
-              {login && (
+              {mode !== "setup" && (
                 <button
-                  type="button"
                   disabled={busy}
-                  onClick={() => go("forgot")}
+                  onClick={() => go(login ? "register" : "login")}
                 >
-                  Forgot password?
+                  {login
+                    ? "New here? Create account"
+                    : register
+                      ? "Already registered? Sign in"
+                      : "Back to sign in"}
                 </button>
               )}
-              {notice && <p role="alert">{notice}</p>}
-              <button className="ink" disabled={busy}>
-                {busy ? "Please wait…" : labels[mode]}
-                <ArrowRight />
-              </button>
-            </form>
-            {mode === "verify" && (
-              <button
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    check(
-                      await auth.emailOtp.sendVerificationOtp({
-                        email,
-                        type: "email-verification",
-                      }),
-                    );
-                    N("New code requested.");
-                  })
-                }
-              >
-                Resend code
-              </button>
-            )}
-            {mode !== "setup" && (
-              <button
-                disabled={busy}
-                onClick={() => go(login ? "register" : "login")}
-              >
-                {login
-                  ? "New here? Create account"
-                  : register
-                    ? "Already registered? Sign in"
-                    : "Back to sign in"}
-              </button>
-            )}
-          </section>
-        </div>
-      )}
-    </div>
+            </section>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
-

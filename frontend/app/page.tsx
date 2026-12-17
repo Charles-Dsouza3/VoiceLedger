@@ -31,12 +31,13 @@ async function call(
   method = body ? "POST" : "GET",
   key = "",
   useCloud = false,
-) {
+  retry = true,
+): Promise<any> {
   const form = body instanceof FormData;
   const res = await fetch(api + path, {
     method,
     headers: {
-      ...(api === "/api" ? await sessionHeaders() : {}),
+      ...(api === "/api" ? await sessionHeaders(!retry) : {}),
       "X-VoiceLedger": "1",
       ...(useCloud ? { "X-Cloud": "1" } : {}),
       ...(key ? { "X-Groq-Key": key } : {}),
@@ -44,6 +45,8 @@ async function call(
     },
     body: form ? body : JSON.stringify(body),
   });
+  if (res.status === 401 && retry && api === "/api")
+    return call(path, body, method, key, useCloud, false) as Promise<any>;
   const data = await res.json().catch(() => null);
   if (!res.ok)
     throw Error(
@@ -58,6 +61,7 @@ const money = (v: number) =>
   (v / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
 const pages = ["Overview", "Orders", "Catalogue", "Tasks"];
 const icons = [LayoutGrid, ClipboardList, Package, ListChecks];
+import { Pulse } from "./Motion";
 import Access from "./Access";
 import { sessionHeaders } from "./auth";
 import Sound from "./Sound";
@@ -139,7 +143,9 @@ function Studio({
       return () => clearInterval(timer);
     }
   }, [recording]);
+  const [direction, slide] = useState(1);
   function nav(i: number) {
+    slide(i < page ? -1 : 1);
     P(i);
     U(null);
     Q("");
@@ -268,7 +274,7 @@ function Studio({
           VoiceLedger
         </strong>
         <small>WORKSPACE</small>
-        <nav>
+        <nav style={{ "--position": page } as React.CSSProperties}>
           {pages.map((p, i) => {
             const Icon = icons[i];
             return (
@@ -294,7 +300,7 @@ function Studio({
           </div>
         </footer>
       </aside>
-      <main>
+      <main className="studio-enter">
         <header>
           <div>
             <small>WORKSPACE &nbsp; / &nbsp; {pages[page].toUpperCase()}</small>
@@ -335,7 +341,11 @@ function Studio({
           </div>
         )}
         {busy && <div role="status">{busy}…</div>}
-        <fieldset disabled={!!busy}>
+        <fieldset
+          key={page}
+          className={direction === 1 ? "slide-next" : "slide-back"}
+          disabled={!!busy}
+        >
           {order ? (
             <section className="panel">
               <div className="row">
@@ -609,6 +619,19 @@ function Studio({
                       </button>
                     ))}
                   </div>
+                  {!recording && (
+                    <Pulse
+                      values={[
+                        pending,
+                        products.length,
+                        tasks.filter((t) => t.status === "open").length,
+                      ]}
+                      onOpen={(i) => {
+                        nav(i);
+                        if (i === 1) F("draft");
+                      }}
+                    />
+                  )}
                   <details className="cloud">
                     <summary>
                       {cloud
