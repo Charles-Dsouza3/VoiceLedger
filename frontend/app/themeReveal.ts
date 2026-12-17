@@ -63,6 +63,24 @@ function inkFrame(x: number, y: number, reach: number, t: number) {
   return 'path("' + path + '")';
 }
 
+// A narrow ink rim keeps the wave visible where two light surfaces meet.
+// It lives in the incoming view, so its outer half follows the reveal clip.
+function burgundyRim() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("aria-hidden", "true");
+  svg.style.cssText =
+    "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483647";
+  const rim = document.createElementNS(ns, "path");
+  rim.setAttribute("fill", "none");
+  rim.setAttribute("stroke", "var(--accent)");
+  rim.setAttribute("stroke-linejoin", "round");
+  rim.setAttribute("stroke-width", "10");
+  svg.append(rim);
+  document.body.append(svg);
+  return rim;
+}
+
 export function revealTheme(picker: HTMLElement, apply: () => void) {
   if (
     !document.startViewTransition ||
@@ -76,21 +94,34 @@ export function revealTheme(picker: HTMLElement, apply: () => void) {
   const y = rect.top + rect.height / 2;
   const reach =
     Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 6;
+  let rim: SVGPathElement | undefined;
   const transition = document.startViewTransition(() => {
     apply();
+    if (
+      document.documentElement.dataset.vlTheme === "Burgundy" &&
+      CSS.supports("d", 'path("M0 0")')
+    ) {
+      rim = burgundyRim();
+    }
   });
+  const cleanup = () => rim?.ownerSVGElement?.remove();
+  transition.finished.then(cleanup, cleanup);
   transition.ready
     .then(() => {
       const clipPath = Array.from({ length: 19 }, (_, i) =>
         inkFrame(x, y, reach, i / 18),
       );
+      const timing = {
+        duration: 920,
+        easing: "cubic-bezier(.32,.06,.28,1)",
+        fill: "both",
+      } as const;
+      rim?.animate({ d: clipPath, opacity: [0.86, 0.7, 0.55, 0] }, timing);
       document.documentElement.animate(
         { clipPath },
         {
-          duration: 920,
-          easing: "cubic-bezier(.32,.06,.28,1)",
+          ...timing,
           pseudoElement: "::view-transition-new(root)",
-          fill: "both",
         },
       );
     })
