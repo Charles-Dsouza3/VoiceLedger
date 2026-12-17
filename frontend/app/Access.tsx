@@ -3,6 +3,7 @@ import { useState, useEffect, useLayoutEffect } from "react";
 import { ArrowRight, AudioLines, Check, LogOut } from "lucide-react";
 import { auth, profile } from "./auth";
 import { Intro, Ribbons } from "./Motion";
+import { revealTheme } from "./themeReveal";
 import Sound from "./Sound";
 const themes = ["Burgundy", "Midnight", "Lagoon"];
 function applyTheme(value: string | null | undefined) {
@@ -130,7 +131,8 @@ export default function Access({
       autoComplete="off"
       value={theme}
       onChange={(e) => {
-        const next = applyTheme(e.currentTarget.value);
+        const next = e.currentTarget.value;
+        revealTheme(e.currentTarget, () => applyTheme(next));
         T(next);
         try {
           localStorage.setItem("vl.theme", next);
