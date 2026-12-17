@@ -1,7 +1,8 @@
 import os
 from typing import TypedDict
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, Header
-from .cloud import cloud_extract
+from .cloud import cloud_extract, GroqFailure
+import logging
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 from langgraph.graph import StateGraph, START, END
@@ -56,8 +57,13 @@ def interpret(s):
     b=s["body"]
     try:
         if b.cloud and (s.get("key") or os.getenv("GROQ_API_KEY")):
-            return {"extraction":cloud_extract(b.transcript,s["key"] or os.environ["GROQ_API_KEY"]).extraction}
+            result=cloud_extract(b.transcript,s["key"] or os.environ["GROQ_API_KEY"])
+            logging.getLogger("uvicorn.error").info("Groq extraction validated model=%s credential=%s",
+                result.model,"session" if s["key"] else "server")
+            return {"extraction":result.extraction}
         return {"extraction":extract(b.transcript).extraction if b.cloud else local_parse(s["db"],b.transcript)}
+    except GroqFailure as e:
+        raise HTTPException(502,str(e)) from None
     except ExtractionFailed as e:
         raise HTTPException(502,"Model unavailable or response invalid. Check provider configuration or use local mode.") from e
 

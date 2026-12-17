@@ -661,7 +661,7 @@ function Studio({
                         />
                         <p>
                           With a Groq key, audio and requests go to Groq for
-                          Whisper Large and Llama extraction. Leave the field
+                          Whisper Large and GPT-OSS extraction. Leave the field
                           empty to use a configured server key. Clear the key by
                           reloading.
                         </p>

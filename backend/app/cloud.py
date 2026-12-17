@@ -6,12 +6,29 @@ from .extract import OpenAICompatClient, extract, ExtractionFailed
 
 URL="https://api.groq.com/openai/v1"
 
+MODEL="openai/gpt-oss-120b"
+
+class GroqFailure(ExtractionFailed):
+    """Only safe messages from this adapter may reach the UI."""
+
 def cloud_extract(text, key):
     try:
-        client=OpenAICompatClient(key,URL,45)
-        return extract(text,client=client,model="llama-3.3-70b-versatile")
-    except Exception:
-        raise ExtractionFailed("Cloud extraction failed","api") from None
+        client=OpenAICompatClient(key.strip(),URL,45)
+        return extract(text,client=client,model=MODEL)
+    except Exception as exc:
+        cause=exc.__context__ if isinstance(exc, ExtractionFailed) else exc
+        status=getattr(cause,"status_code",None)
+        messages={
+            400:"Groq rejected the model request.",
+            401:"Groq rejected the API key.",
+            403:"Groq denied access to this model.",
+            404:"Groq could not find the configured model.",
+            429:"Groq rate limit reached. Try again later.",
+        }
+        message=messages.get(status,"Groq request failed. Check connectivity and model access.")
+        if isinstance(exc,ExtractionFailed) and exc.kind=="invalid":
+            message="Groq returned an invalid extraction. Please rephrase the request."
+        raise GroqFailure(message,"api") from None
 
 def cloud_speech(path, language, key):
     import httpx
