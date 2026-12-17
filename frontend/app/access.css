@@ -19,7 +19,7 @@ body {
   background: var(--paper);
   color: var(--ink);
 }
-[data-theme="Midnight"] body {
+[data-vl-theme="Midnight"] body {
   --paper: #101422;
   --surface: #1a2032;
   --field: #141929;
@@ -37,7 +37,7 @@ body {
   --glow: #e2ceff;
   --tone: hue-rotate(227deg);
 }
-[data-theme="Lagoon"] body {
+[data-vl-theme="Lagoon"] body {
   --paper: #edf5f1;
   --surface: #f9fffd;
   --field: white;
@@ -291,7 +291,7 @@ body {
   margin-top: 14px;
   overflow-wrap: anywhere;
 }
-[data-theme]
+[data-vl-theme]
   :is(
     aside,
     .list,
@@ -306,7 +306,7 @@ body {
   color: var(--ink);
   border-color: var(--edge);
 }
-[data-theme]
+[data-vl-theme]
   :is(
     nav button:not(.active),
     footer span,
@@ -318,14 +318,14 @@ body {
   ) {
   color: var(--quiet);
 }
-[data-theme] :is(strong svg, footer b, .actions svg:first-child, article svg) {
+[data-vl-theme] :is(strong svg, footer b, .actions svg:first-child, article svg) {
   background: var(--accent);
   color: var(--button);
 }
-[data-theme] .hero small {
+[data-vl-theme] .hero small {
   color: var(--glow);
 }
-[data-theme] button:not(.active, .dark, .ink, .mic):hover {
+[data-vl-theme] button:not(.active, .dark, .ink, .mic):hover {
   background: var(--edge);
 }
 @media (max-width: 820px) {

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect } from "react";
 import { ArrowRight, AudioLines, Check, LogOut } from "lucide-react";
 import { auth, profile } from "./auth";
 import { Intro, Ribbons } from "./Motion";
@@ -7,7 +7,7 @@ import Sound from "./Sound";
 const themes = ["Burgundy", "Midnight", "Lagoon"];
 function applyTheme(value: string | null | undefined) {
   const theme = themes.find((name) => name === value) ?? themes[0];
-  document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.vlTheme = theme;
   return theme;
 }
 type Screen =
@@ -91,9 +91,10 @@ export default function Access({
       W(false);
     }
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
+    window.dispatchEvent(new Event("vl-theme-ready"));
     function restoreTheme() {
-      let value = document.documentElement.dataset.theme;
+      let value = document.documentElement.dataset.vlTheme;
       try {
         value = localStorage.getItem("vl.theme") ?? undefined;
       } catch {

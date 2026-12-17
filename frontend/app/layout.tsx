@@ -12,11 +12,22 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try {
-          const theme = localStorage.getItem("vl.theme");
-          document.documentElement.dataset.theme =
-            ["Midnight", "Lagoon"].includes(theme) ? theme : "Burgundy";
-        } catch {}`,
+            // Keep the saved palette through hydration, including a root reset.
+            __html: `(() => {
+              const root = document.documentElement;
+              let theme = "Burgundy";
+              try {
+                const saved = localStorage.getItem("vl.theme");
+                if (saved === "Midnight" || saved === "Lagoon") theme = saved;
+              } catch {}
+              const restore = () => {
+                if (root.dataset.vlTheme !== theme) root.dataset.vlTheme = theme;
+              };
+              restore();
+              const guard = new MutationObserver(restore);
+              guard.observe(root, { attributes: true, attributeFilter: ["data-vl-theme"] });
+              window.addEventListener("vl-theme-ready", () => guard.disconnect(), { once: true });
+            })();`,
           }}
         />
       </head>
